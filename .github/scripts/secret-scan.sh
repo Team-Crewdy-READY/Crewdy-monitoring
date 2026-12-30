@@ -42,12 +42,12 @@ done <<< "$files"
 # 3) 설정 파일에 비밀번호·키를 값으로 직접 적음 (환경변수 ${...}만 허용)
 while IFS= read -r f; do
   case "$f" in
-    *application*.yml|*application*.yaml|*application*.properties) ;;
+    compose*.yml|compose*.yaml|grafana/*|prometheus/*|loki/*) ;;
     *) continue ;;
   esac
   bad=$(git diff -U0 "$BASE...$HEAD" -- "$f" | grep -E '^\+[^+]' \
-        | grep -Ei '(password|secret|api[-_]?key|private[-_]?key)[a-z_-]*[[:space:]]*[:=][[:space:]]*[^[:space:]]' \
-        | grep -Ev '[:=][[:space:]]*["'"'"']?\$\{[A-Za-z0-9_.]+\}["'"'"']?[[:space:]]*(#.*)?$' || true)
+        | grep -Ei '(password|secret|api[-_]?key|private[-_]?key)[a-z_-]*["'"'"']?[[:space:]]*[:=][[:space:]]*[^[:space:]]' \
+        | grep -Ev '[:=][[:space:]]*["'"'"']?\$\{[A-Za-z0-9_.]+\}["'"'"']?,?[[:space:]]*(#.*)?$' || true)
   if [ -n "$bad" ]; then
     echo "::error file=$f::비밀번호·키를 설정 파일에 직접 적었습니다. \${환경변수}로 바꾸세요."; fail=1
   fi
