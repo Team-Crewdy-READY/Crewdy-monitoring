@@ -1,0 +1,41 @@
+# CI — PR과 develop·main push마다 검증한다 (Crewdy-toeic-docs의 ci.yml에서 옮김, D-077).
+#
+# - job 이름(monitoring)은 develop·main 보호 규칙의 필수 status check 이름과 같아야 한다.
+# - 코드가 아직 없으면 "건너뜀"을 출력하고 통과한다. 코드가 들어오면 같은 job이 실제 검사를 시작한다.
+# - 비밀값을 쓰지 않는다.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [develop, main]
+
+# 같은 PR에 새 push가 오면 앞 실행은 취소한다. develop·main push는 커밋마다 결과를 남긴다.
+concurrency:
+  group: ci-${{ github.event.pull_request.number && format('pr-{0}', github.event.pull_request.number) || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  monitoring:
+    name: monitoring
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: detect
+        id: detect
+        run: |
+          if [ -f compose.yml ]; then echo "exists=true" >> "$GITHUB_OUTPUT"
+          else echo "exists=false" >> "$GITHUB_OUTPUT"; echo "compose.yml 없음 — 건너뜀 (설정을 만들기 전)"; fi
+      - if: steps.detect.outputs.exists == 'true'
+        name: compose 형식
+        run: docker compose --env-file .env.example config -q
+      - if: steps.detect.outputs.exists == 'true'
+        name: Prometheus 설정
+        run: docker compose --env-file .env.example run --rm --no-deps --entrypoint promtool prometheus check config /etc/prometheus/prometheus.yml
+      - if: steps.detect.outputs.exists == 'true'
+        name: 대시보드 JSON
+        run: for f in grafana/dashboards/*.json; do jq empty "$f" || exit 1; done
