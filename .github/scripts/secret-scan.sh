@@ -42,7 +42,7 @@ done <<< "$files"
 # 3) 설정 파일에 비밀번호·키를 값으로 직접 적음 (환경변수 ${...}만 허용)
 while IFS= read -r f; do
   case "$f" in
-    *application*.yml|*application*.yaml|*application*.properties) ;;
+    compose*.yml|compose*.yaml|grafana/*|prometheus/*|loki/*) ;;
     *) continue ;;
   esac
   bad=$(git diff -U0 "$BASE...$HEAD" -- "$f" | grep -E '^\+[^+]' \

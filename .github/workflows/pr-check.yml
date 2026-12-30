@@ -24,7 +24,7 @@ jobs:
         run: |
           re='^(feat|fix|docs|refactor|test|chore|design)(\([a-z0-9,-]+\))?: .+'
           if ! [[ "$TITLE" =~ $re ]]; then
-            echo "::error::PR 제목은 '종류(범위): 요약 (#이슈)' 형식이어야 합니다. 예: feat(be): 문제 풀이와 채점 (#12)"; exit 1
+            echo "::error::PR 제목은 '종류(범위): 요약 (#이슈)' 형식이어야 합니다. 예: chore(monitoring): 대시보드에 AI 실패 추가 (Crewdy-toeic-docs#12)"; exit 1
           fi
       - name: main에는 develop 릴리스 PR만 (CONTRIBUTING 2-2, D-011)
         if: github.event.pull_request.base.ref == 'main'
