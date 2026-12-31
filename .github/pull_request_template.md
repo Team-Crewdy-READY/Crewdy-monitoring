@@ -1,4 +1,4 @@
-Closes team-study-READY/Crewdy-toeic-docs#
+Closes Team-Crewdy-READY/Crewdy-docs#
 
 ## 무엇을 왜
 

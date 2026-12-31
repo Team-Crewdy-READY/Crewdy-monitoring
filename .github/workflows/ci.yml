@@ -1,4 +1,4 @@
-# CI — PR과 develop·main push마다 검증한다 (Crewdy-toeic-docs의 ci.yml에서 옮김, D-077).
+# CI — PR과 develop·main push마다 검증한다 (Crewdy-docs의 ci.yml에서 옮김, D-077).
 #
 # - job 이름(monitoring)은 develop·main 보호 규칙의 필수 status check 이름과 같아야 한다.
 # - 코드가 아직 없으면 "건너뜀"을 출력하고 통과한다. 코드가 들어오면 같은 job이 실제 검사를 시작한다.
