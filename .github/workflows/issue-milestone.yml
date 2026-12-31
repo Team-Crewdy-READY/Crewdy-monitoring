@@ -1,0 +1,67 @@
+# 마일스톤 없이 연 이슈와 PR에 마일스톤을 단다 (docs 레포의 CONTRIBUTING 1장, docs#132, docs#223). 네 레포에 같은 파일을 둔다.
+# PR: 본문의 Closes·Refs가 가리키는 docs 이슈의 마일스톤을 따른다.
+# 이슈, 그리고 연결된 이슈가 없거나 그 이슈에 마일스톤이 없는 PR: 열린 마일스톤 가운데 마감일이 오늘(KST) 이후로 가장 가까운 것. 없으면 달지 않는다.
+name: issue-milestone
+
+on:
+  issues:
+    types: [opened]
+  pull_request:
+    # 충돌이 있는 PR에는 GitHub가 워크플로를 돌리지 않는다. 충돌을 풀어 push하면 다시 본다. 충돌이 없으면 본문을 고쳤을 때도 본다
+    types: [opened, reopened, synchronize, edited]
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  issue-milestone:
+    name: issue-milestone
+    # 포크 PR은 토큰이 읽기 전용이라 건너뛴다. 닫힌 PR은 본문을 고쳐도 건드리지 않는다
+    if: github.event_name == 'issues' || (github.event.pull_request.state == 'open' && github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: 마일스톤 달기
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
+          # dependabot 본문의 'Fixes #번호'는 남의 레포 이슈라 보지 않는다
+          BODY: ${{ github.event.pull_request.user.login != 'dependabot[bot]' && github.event.pull_request.body || '' }}
+          DOCS: Team-Crewdy-READY/Crewdy-docs
+        run: |
+          # 이벤트의 값은 낡았을 수 있다: gh pr create --milestone은 PR을 만든 뒤에 단다
+          has=$(gh api "repos/$REPO/issues/$NUMBER" --jq '.milestone.title // empty')
+          if [ -n "$has" ]; then echo "이미 '$has' 이 달려 있습니다."; exit 0; fi
+
+          # HTML 주석은 빼고 첫 번째 이슈를 본다. '#번호'만 적은 것은 docs 레포에서만 docs 이슈다
+          linked=$(printf '%s' "$BODY" | perl -0777 -ne '
+            s/<!--.*?-->//gs;
+            my $repo = $ENV{REPO} eq $ENV{DOCS} ? "(?:\Q$ENV{DOCS}\E)?" : "\Q$ENV{DOCS}\E";
+            my $key = "(?:^|[^A-Za-z0-9_])(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?|refs?):?[ \t]+";
+            if (/$key$repo#(\d+)/i) { print $1 } elsif (/$key[\w.\/-]*#\d/i) { print "bad" }')
+          if [ "$linked" = bad ]; then
+            echo "::error::본문의 이슈가 docs 레포의 것이 아닙니다. '$DOCS#번호'로 고치면 다시 답니다."; exit 1
+          fi
+          title=""
+          if [ -n "$linked" ]; then
+            title=$(gh api "repos/$DOCS/issues/$linked" --jq '.milestone.title // empty')
+          fi
+          if [ -z "$title" ]; then
+            today=$(TZ=Asia/Seoul date +%F)
+            title=$(gh api "repos/$REPO/milestones?state=open&per_page=100" --jq "
+              [.[] | select(.due_on != null and (.due_on[0:10] >= \"$today\"))]
+              | sort_by(.due_on) | first | .title // empty")
+            if [ -z "$title" ]; then
+              echo "::notice::마감일이 $today 이후인 열린 마일스톤이 없어 달지 않습니다."; exit 0
+            fi
+          fi
+
+          export title
+          id=$(gh api "repos/$REPO/milestones?state=all&per_page=100" --jq '.[] | select(.title == env.title) | .number')
+          if [ -z "$id" ]; then
+            echo "::error::이 레포에 '$title' 마일스톤이 없습니다. docs 레포와 같은 이름으로 만드세요."; exit 1
+          fi
+          gh api -X PATCH "repos/$REPO/issues/$NUMBER" -F milestone="$id" --silent
+          echo "#$NUMBER 에 '$title' 을 달았습니다."
