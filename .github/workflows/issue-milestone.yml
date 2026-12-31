@@ -7,7 +7,8 @@ on:
   issues:
     types: [opened]
   pull_request:
-    types: [opened]
+    # 충돌이 있는 PR에는 GitHub가 워크플로를 돌리지 않는다. 충돌을 풀어 push하면 다시 본다. 충돌이 없으면 본문을 고쳤을 때도 본다
+    types: [opened, reopened, synchronize, edited]
 
 permissions:
   issues: write
@@ -16,8 +17,8 @@ permissions:
 jobs:
   issue-milestone:
     name: issue-milestone
-    # 포크 PR은 토큰이 읽기 전용이라 건너뛴다
-    if: github.event_name == 'issues' || github.event.pull_request.head.repo.full_name == github.repository
+    # 포크 PR은 토큰이 읽기 전용이라 건너뛴다. 닫힌 PR은 본문을 고쳐도 건드리지 않는다
+    if: github.event_name == 'issues' || (github.event.pull_request.state == 'open' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
@@ -41,7 +42,7 @@ jobs:
             my $key = "(?:^|[^A-Za-z0-9_])(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?|refs?):?[ \t]+";
             if (/$key$repo#(\d+)/i) { print $1 } elsif (/$key[\w.\/-]*#\d/i) { print "bad" }')
           if [ "$linked" = bad ]; then
-            echo "::error::본문의 이슈가 docs 레포의 것이 아닙니다. '$DOCS#번호'로 고치고 마일스톤을 직접 다세요."; exit 1
+            echo "::error::본문의 이슈가 docs 레포의 것이 아닙니다. '$DOCS#번호'로 고치면 다시 답니다."; exit 1
           fi
           title=""
           if [ -n "$linked" ]; then
