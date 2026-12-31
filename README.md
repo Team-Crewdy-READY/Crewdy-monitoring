@@ -1,8 +1,8 @@
-# Crewdy-toeic-monitoring
+# Crewdy-monitoring
 
 토익 학습 앱의 관측 설정. Prometheus 3.13, Loki 3.7, Grafana 13.4.
 
-무엇을 왜 보는지는 [아키텍처](https://github.com/team-study-READY/Crewdy-toeic-docs/blob/develop/docs/01-overview/아키텍처.md) 4~6장에 있다. 이슈는 [Crewdy-toeic-docs](https://github.com/team-study-READY/Crewdy-toeic-docs)에 올린다.
+무엇을 왜 보는지는 [아키텍처](https://github.com/Team-Crewdy-READY/Crewdy-docs/blob/develop/docs/01-overview/아키텍처.md) 4~6장에 있다. 이슈는 [Crewdy-docs](https://github.com/Team-Crewdy-READY/Crewdy-docs)에 올린다.
 
 ## 실행
 
@@ -17,7 +17,7 @@ docker compose up -d
 | `localhost:3000` | Grafana. 계정은 `admin`. 대시보드 「토익 학습 앱」 |
 | `localhost:9090/targets` | Prometheus가 앱(8081)을 읽고 있는지 |
 
-앱은 [Crewdy-toeic-backend](https://github.com/team-study-READY/Crewdy-toeic-backend)에서 따로 켠다. 앱이 꺼져 있으면 「서버가 멈춤」 알람이 울리는 것이 정상이다.
+앱은 [Crewdy-backend](https://github.com/Team-Crewdy-READY/Crewdy-backend)에서 따로 켠다. 앱이 꺼져 있으면 「서버가 멈춤」 알람이 울리는 것이 정상이다.
 
 ## 아직 없는 것
 
