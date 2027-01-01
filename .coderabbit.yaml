@@ -4,7 +4,7 @@ language: "ko-KR"
 tone_instructions: "짧은 한국어 평서문. 근거로 파일:줄을 적는다. 결정 번호(D-xxx)와 문서의 장 번호는 직접 읽은 것만 적는다."
 reviews:
   auto_review:
-    enabled: false
+    enabled: false   # CodeRabbit 웹의 Global overrides에서도 껐다. 그쪽이 이 파일보다 앞서니 켜려면 둘 다 바꾼다
   review_status: false   # 켜 두면 develop으로 가는 PR마다 건너뛰었다는 댓글을 단다
   auto_approvals:
     enabled: false
