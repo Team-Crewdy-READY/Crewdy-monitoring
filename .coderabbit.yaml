@@ -1,23 +1,17 @@
-# CodeRabbit 설정. CodeRabbit 리뷰는 참고용이고 승인으로 세지 않는다 (CONTRIBUTING 3장).
+# CodeRabbit 설정. develop → main 릴리스 PR에서만 쓴다. 저절로 돌지 않으니 그 PR에 @coderabbitai review 라고 댓글을 단다.
+# 리뷰는 참고용이고 승인으로 세지 않는다 (docs 레포의 CONTRIBUTING 2-2, 3장).
 language: "ko-KR"
-tone_instructions: "짧은 한국어 평서문. 근거 파일:줄과 기획안 장 번호·결정 번호(D-xxx)를 함께 적는다."
-early_access: false
+tone_instructions: "짧은 한국어 평서문. 근거로 파일:줄을 적는다. 결정 번호(D-xxx)와 문서의 장 번호는 직접 읽은 것만 적는다."
 reviews:
-  profile: "chill"
-  request_changes_workflow: false
-  high_level_summary: true
-  poem: false
-  collapse_walkthrough: true
   auto_review:
-    enabled: true
-    drafts: false
-    base_branches: ["develop"]
+    enabled: false
+  review_status: false   # 켜 두면 develop으로 가는 PR마다 건너뛰었다는 댓글을 단다
+  auto_approvals:
+    enabled: false
   path_instructions:
     - path: "**/*"
       instructions: |
-        규칙 원본은 https://github.com/Team-Crewdy-READY/Crewdy-docs 의 docs/05-convention/개발규칙.md 1장이다.
-        - 기획안 4장의 지금 마일스톤(M0) 밖 기능, 11장 미정 사항을 임의로 정한 코드.
-        - 비밀값, .env, 실제 개인정보, 협력 학원의 실제 문제·해설로 보이는 내용.
+        비밀값, .env, 실제 개인정보, 협력 학원의 실제 문제·해설로 보이는 내용.
     - path: "{compose.yml,prometheus/**,loki/**,grafana/**}"
       instructions: |
         - 비밀번호나 Slack Webhook URL을 값으로 적은 곳. 환경 변수만 쓴다.
